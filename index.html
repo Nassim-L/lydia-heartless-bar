@@ -131,7 +131,7 @@ const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 0.9;
 
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0xfaf7f2, 0.03);
@@ -168,10 +168,10 @@ addEventListener('resize', resize); resize();
 })();
 
 /* ============ LIGHTS ============ */
-scene.add(new THREE.AmbientLight(0xfff4e8, 0.7));
-const key = new THREE.DirectionalLight(0xfff0dd, 1.5); key.position.set(4, 6, 8); scene.add(key);
-const fill = new THREE.DirectionalLight(0xffd9cc, 0.7); fill.position.set(-5, 1, 4); scene.add(fill);
-const rim = new THREE.DirectionalLight(0xd8c8ff, 0.5); rim.position.set(-4, -3, -5); scene.add(rim);
+scene.add(new THREE.AmbientLight(0xfff4e8, 0.55));
+const key = new THREE.DirectionalLight(0xfff0dd, 1.1); key.position.set(4, 6, 8); scene.add(key);
+const fill = new THREE.DirectionalLight(0xffd9cc, 0.5); fill.position.set(-5, 1, 4); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xd8c8ff, 0.4); rim.position.set(-4, -3, -5); scene.add(rim);
 
 /* ============ HEART ============ */
 function makeHeartGeometry(){
@@ -450,10 +450,10 @@ function animate(){
 
   // heart motion — stays centered, never drifts down
   const beat = 1 + Math.pow(Math.max(0, Math.sin(t * 2.2)), 8) * 0.08;
-  heart.scale.setScalar(0.72 * beat);
+  heart.scale.setScalar(0.55 * beat);
   heart.rotation.y = t * 0.4 + mx * 0.6;
   heart.rotation.x = Math.sin(t * 0.35) * 0.16 - my * 0.4;
-  heart.position.y = 0.9 + Math.sin(t * 0.7) * 0.10;   // gentle bob only
+  heart.position.y = 1.4 + Math.sin(t * 0.7) * 0.10;   // gentle bob, upper area
   heart.position.x = 0;                                 // never drift sideways
 
   // particles
@@ -487,8 +487,8 @@ function animate(){
     s.rotation.x += u.spinX * 0.008;
     s.rotation.y += u.spinY * 0.008;
     // keep shapes AWAY from the heart: hide/shrink when they pass near center
-    const distToHeart = Math.sqrt(s.position.x*s.position.x + (s.position.y-0.9)*(s.position.y-0.9) + s.position.z*s.position.z);
-    const near = distToHeart < 2.6;
+    const distToHeart = Math.sqrt(s.position.x*s.position.x + (s.position.y-1.4)*(s.position.y-1.4) + s.position.z*s.position.z);
+    const near = distToHeart < 2.4;
     s.material.opacity += ((near ? 0.08 : 0.95) - s.material.opacity) * 0.08;
     s.scale.setScalar(near ? 0.55 : 1.0);
     // shapes take on the stage's material mood
