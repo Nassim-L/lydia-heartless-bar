@@ -3,28 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0a0d1e">
-<title>LYDIA · The Heartless Bar</title>
+<meta name="theme-color" content="#faf7f2">
+<title>LYDIA · The Heartless Bar (Lofi Edition)</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { height:100%; overflow:hidden; touch-action:manipulation; overscroll-behavior:none; }
   body {
-    background:
-      radial-gradient(120% 90% at 50% 10%, #101630 0%, #0a0d1e 45%, #05060f 100%);
-    color:#eef2fb; font-family:'Segoe UI', system-ui, -apple-system, sans-serif;
+    background:#faf7f2;
+    color:#3d3a36;
+    font-family:'Segoe UI', system-ui, -apple-system, sans-serif;
     user-select:none; -webkit-user-select:none;
+  }
+  /* lofi grain overlay */
+  body::after {
+    content:''; position:fixed; inset:0; z-index:3; pointer-events:none; opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
   }
   #bg { position:fixed; inset:0; z-index:0; display:block; }
 
-  /* ---- reactive text layer ---- */
+  /* ---- text layer ---- */
   #ui {
     position:fixed; inset:0; z-index:2;
     padding:calc(4vh + env(safe-area-inset-top)) 5vw calc(3.5vh + env(safe-area-inset-bottom));
     pointer-events:none; text-align:center;
   }
   #brand { position:absolute; top:calc(4vh + env(safe-area-inset-top)); left:0; right:0;
-    font-size:clamp(0.7rem,1.6vw,0.85rem); letter-spacing:5px; text-transform:uppercase;
-    color:#6b7a99; animation:fadein 1.2s ease both; }
+    font-size:clamp(0.68rem,1.6vw,0.82rem); letter-spacing:5px; text-transform:uppercase;
+    color:#b8ada0; animation:fadein 1.2s ease both; }
   #stage {
     position:absolute; left:50%; transform:translate(-50%, 0);
     bottom:calc(12vh + env(safe-area-inset-bottom));
@@ -34,29 +39,27 @@
   }
   #stage.out { opacity:0; transform:translate(-50%, 18px) scale(.97); }
   #title {
-    font-size:clamp(1.9rem,7vw,4.2rem); font-weight:900; letter-spacing:-1px; line-height:1.05;
-    background:linear-gradient(115deg,#9ecbff 0%,#e6c6ff 55%,#ffb3d9 100%);
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-    filter:drop-shadow(0 0 30px rgba(150,160,255,0.25));
+    font-size:clamp(1.8rem,6.5vw,3.8rem); font-weight:800; letter-spacing:-1px; line-height:1.1;
+    color:#3d3a36;
   }
-  #sub { font-size:clamp(0.95rem,2.4vw,1.25rem); color:#9fb0cf; max-width:min(560px,88vw);
-    line-height:1.6; font-weight:400; }
+  #title em { font-style:normal; color:#e8836f; }
+  #sub { font-size:clamp(0.95rem,2.4vw,1.2rem); color:#8a8177; max-width:min(560px,88vw);
+    line-height:1.65; font-weight:400; }
   #bottom { position:absolute; left:50%; transform:translateX(-50%);
     bottom:calc(3.5vh + env(safe-area-inset-bottom));
     display:flex; flex-direction:column; align-items:center; gap:12px; width:100%; padding:0 4vw; }
   #endbadge {
     font-size:clamp(0.62rem,1.8vw,0.8rem); letter-spacing:2px; text-transform:uppercase;
-    color:#ffd76a; font-weight:700; padding:7px 16px; border-radius:999px;
-    border:1px solid rgba(255,215,106,0.5); background:rgba(20,16,6,0.75);
+    color:#c96f4f; font-weight:700; padding:7px 16px; border-radius:999px;
+    border:1px solid rgba(201,111,79,0.35); background:rgba(255,244,235,0.9);
     opacity:0; transform:translateY(10px); transition:opacity .8s ease, transform .8s ease;
-    text-shadow:0 0 18px rgba(255,215,106,0.6);
     white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis;
   }
   #endbadge.show { opacity:1; transform:translateY(0); }
   #dots { display:flex; gap:9px; }
-  .dot { width:7px; height:7px; border-radius:50%; background:#2c3a58; transition:all .4s ease; }
-  .dot.on { background:#a5b8ff; box-shadow:0 0 12px rgba(165,184,255,0.8); transform:scale(1.25); }
-  #hint { font-size:clamp(0.65rem,1.5vw,0.8rem); color:#55648a; letter-spacing:2px;
+  .dot { width:7px; height:7px; border-radius:50%; background:#ddd4c8; transition:all .4s ease; }
+  .dot.on { background:#e8836f; box-shadow:0 0 10px rgba(232,131,111,0.5); transform:scale(1.25); }
+  #hint { font-size:clamp(0.65rem,1.5vw,0.8rem); color:#b8ada0; letter-spacing:2px;
     text-transform:uppercase; animation:blink 2.6s ease infinite; }
   @keyframes blink { 0%,100%{opacity:.35} 50%{opacity:.9} }
   @keyframes fadein { from{opacity:0; transform:translateY(-8px)} to{opacity:1; transform:none} }
@@ -65,7 +68,7 @@
   #guide {
     position:fixed; inset:0; z-index:5; display:flex; flex-direction:column;
     justify-content:center; align-items:center; gap:24px;
-    background:rgba(5,6,15,0.5); backdrop-filter:blur(3px);
+    background:rgba(250,247,242,0.55); backdrop-filter:blur(4px);
     transition:opacity .6s ease;
   }
   #guide.hide { opacity:0; pointer-events:none; }
@@ -73,7 +76,7 @@
     display:flex; justify-content:center; align-items:center; }
   .ripple {
     position:absolute; inset:0; border-radius:50%;
-    border:2px solid rgba(165,184,255,0.8);
+    border:2px solid rgba(232,131,111,0.7);
     animation:ripple 1.8s ease-out infinite;
   }
   .ripple:nth-child(2) { animation-delay:.6s; }
@@ -84,7 +87,7 @@
   }
   .finger {
     font-size:3.2rem; animation:tapbounce 1.8s ease infinite;
-    filter:drop-shadow(0 4px 14px rgba(150,160,255,0.5));
+    filter:drop-shadow(0 4px 12px rgba(201,111,79,0.35));
   }
   @keyframes tapbounce {
     0%,100% { transform:translateY(0) scale(1); }
@@ -93,10 +96,9 @@
   }
   #guide-txt {
     font-size:clamp(1rem,4vw,1.35rem); letter-spacing:3px; text-transform:uppercase;
-    color:#c3cef0; font-weight:600;
-    text-shadow:0 0 24px rgba(150,160,255,0.4);
+    color:#5c554d; font-weight:700;
   }
-  #guide-swipe { font-size:clamp(0.75rem,2.8vw,0.95rem); color:#7787ab; letter-spacing:1px;
+  #guide-swipe { font-size:clamp(0.75rem,2.8vw,0.95rem); color:#a89d8f; letter-spacing:1px;
     padding:0 6vw; text-align:center; }
 </style>
 </head>
@@ -104,13 +106,13 @@
 <canvas id="bg"></canvas>
 
 <div id="ui">
-  <div id="brand">The Heartless Bar</div>
+  <div id="brand">The Heartless Bar · lofi edition</div>
   <div id="stage">
     <h1 id="title"></h1>
     <p id="sub"></p>
   </div>
   <div id="bottom">
-    <div id="endbadge">⚡ Upgrade complete · no going back ⚡</div>
+    <div id="endbadge">⚡ upgrade complete · no going back ⚡</div>
     <div id="dots"></div>
     <div id="hint">tap · click · any key</div>
   </div>
@@ -133,10 +135,10 @@ const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.15;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x070a16, 0.028);
+scene.fog = new THREE.FogExp2(0xfaf7f2, 0.03);
 const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
 camera.position.set(0, 0, 11);
 
@@ -145,20 +147,19 @@ function resize(){
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
-  // keep heart framed on tall phones
   camera.position.z = w < 600 ? 14 : 11;
 }
 addEventListener('resize', resize); resize();
 
-/* ============ ENVIRONMENT (reflections for steel) ============ */
+/* ============ ENVIRONMENT (soft studio reflections) ============ */
 (function(){
   const c = document.createElement('canvas'); c.width = 32; c.height = 256;
   const g = c.getContext('2d');
   const grad = g.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0.0, '#bcd6ff');
-  grad.addColorStop(0.45, '#3a4468');
-  grad.addColorStop(0.75, '#141827');
-  grad.addColorStop(1.0, '#ff9ecf');
+  grad.addColorStop(0.0, '#ffffff');
+  grad.addColorStop(0.5, '#f3e9df');
+  grad.addColorStop(0.8, '#e8d9cc');
+  grad.addColorStop(1.0, '#f6cfc4');
   g.fillStyle = grad; g.fillRect(0, 0, 32, 256);
   const tex = new THREE.CanvasTexture(c);
   const envScene = new THREE.Scene();
@@ -170,13 +171,13 @@ addEventListener('resize', resize); resize();
   scene.environment = pmrem.fromScene(envScene, 0.04).texture;
 })();
 
-/* ============ LIGHTS ============ */
-scene.add(new THREE.AmbientLight(0x8fa3cc, 0.35));
-const key = new THREE.DirectionalLight(0xcfe0ff, 1.4); key.position.set(4, 6, 8); scene.add(key);
-const rim = new THREE.DirectionalLight(0xc084fc, 1.1); rim.position.set(-6, -2, -4); scene.add(rim);
-const warm = new THREE.PointLight(0xff87b8, 0.9, 40); warm.position.set(-3, -4, 5); scene.add(warm);
+/* ============ LIGHTS (soft lofi daylight) ============ */
+scene.add(new THREE.AmbientLight(0xfff4e8, 0.7));
+const key = new THREE.DirectionalLight(0xfff0dd, 1.5); key.position.set(4, 6, 8); scene.add(key);
+const fill = new THREE.DirectionalLight(0xffd9cc, 0.7); fill.position.set(-5, 1, 4); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xd8c8ff, 0.5); rim.position.set(-4, -3, -5); scene.add(rim);
 
-/* ============ HEART (proper extruded shape) ============ */
+/* ============ HEART (extruded, lofi matte-candy) ============ */
 function makeHeartGeometry(){
   const s = new THREE.Shape();
   s.moveTo(5, 5);
@@ -191,24 +192,24 @@ function makeHeartGeometry(){
     bevelSize: 1.6, bevelThickness: 2.6, curveSegments: 48, steps: 2
   });
   geo.center();
-  geo.rotateZ(Math.PI);          // point down
+  geo.rotateZ(Math.PI);
   geo.scale(0.16, 0.16, 0.16);
   return geo;
 }
 
 const heartMat = new THREE.MeshPhysicalMaterial({
-  color: 0xc21f4a, metalness: 0.1, roughness: 0.15,
-  clearcoat: 1.0, clearcoatRoughness: 0.1, envMapIntensity: 0.55
+  color: 0xf2938c, metalness: 0.05, roughness: 0.35,
+  clearcoat: 0.6, clearcoatRoughness: 0.25, envMapIntensity: 0.5
 });
 const heart = new THREE.Mesh(makeHeartGeometry(), heartMat);
 scene.add(heart);
 
-const RED  = new THREE.Color(0xc21f4a);
-const STEEL = new THREE.Color(0xd7e0ec);
+const CORAL = new THREE.Color(0xf2938c);   // lofi coral
+const STEEL = new THREE.Color(0xb9c2cf);   // galvanized steel grey
 
-/* ============ PARTICLES (fewer on phones for smooth fps) ============ */
+/* ============ PARTICLES (soft dust motes, lofi) ============ */
 const isMobile = Math.min(innerWidth, innerHeight) < 700 || 'ontouchstart' in window;
-const N = isMobile ? 900 : 1800;
+const N = isMobile ? 500 : 900;
 const pGeo = new THREE.BufferGeometry();
 const pos = new Float32Array(N*3), seed = new Float32Array(N);
 for(let i=0;i<N;i++){
@@ -221,25 +222,25 @@ for(let i=0;i<N;i++){
 }
 pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
 const pMat = new THREE.PointsMaterial({
-  color: 0x9fb4ff, size: 0.05, transparent: true, opacity: 0.75,
+  color: 0xd9b8a8, size: 0.06, transparent: true, opacity: 0.6,
   sizeAttenuation: true, depthWrite: false
 });
 const points = new THREE.Points(pGeo, pMat);
 scene.add(points);
 
-/* ============ REACTIVE STAGES — Sofia's comedy roast 💅 ============ */
+/* ============ REACTIVE STAGES — jealous Sofia edition 💅 ============ */
 const stages = [
-  { t:'Hey Lydia 💅', s:'It\'s Sofia. Your best friend with zero filter. Sit down, bestie.' },
-  { t:'So… I heard your excuse.', s:'"We don\'t feel with the heart — it\'s JUST a muscle. Feelings come from the BRAIN." 🧠' },
-  { t:'Bestie… really?', s:'Your brain said "pizza at 2am" and your heart said "no." Guess who ordered the pizza? 🍕' },
-  { t:'A muscle? EXCUSE me.', s:'That muscle beats 100,000 times a day WITHOUT you asking. That\'s not a muscle, that\'s loyalty. 💪' },
-  { t:'Your brain? Please.', s:'Your brain\'s biggest achievement is overthinking texts for 3 hours. 😂' },
-  { t:'So we\'re upgrading you anyway.', s:'Steel-stone magnetic core installed. Because SOME women need armor. 🔩🧲' },
-  { t:'…but let\'s be honest.', s:'You don\'t feel from the brain. You feel from the HEART. You\'re just scared to admit it. 👀' },
-  { t:'And that\'s okay, bestie.', s:'Steel heart, magnetic soul — and yes, it\'s for SOMEONE. I see you. 💜' },
-  { t:'Love you. Now stop making experiences on him.', s:'…you know who. 😏' },
-  { t:'THE CONCLUSION', s:'There is no going back, Lydia. The upgrade is permanent. 🔒' },
-  { t:'Goodbye, Lydia Starkheart.', s:'Steel core. Magnetic soul. Zero regrets. 💜 — Sofia, out. ✌️' }
+  { t:'Hey Lydia 💅', s:'It\'s Sofia. We need to talk. And no, I\'m NOT your wingwoman today.' },
+  { t:'I heard your excuses.', s:'"We feel from the brain." "The heart is just a muscle." Sure, bestie. Sure. 🙄' },
+  { t:'Your heart? For RUNNING?', s:'"I use it for trail running, to get a better pace." Your heart is not a GPS watch, Lydia. 🏃‍♀️' },
+  { t:'And the whole armor story…', s:'"I\'m heartless. Iron bar. Acier galvanisé. Magmatic stone." Bestie, that\'s a hardware store, not a personality. 🛠️' },
+  { t:'Acier galvanisé??', s:'You described yourself as a GALVANIZED FENCE POST. And you wonder why nobody texts you back. 😂' },
+  { t:'Magmatic stone??', s:'Girl. Volcanoes have better PR than you. At least lava ADmits it\'s hot. 🌋' },
+  { t:'But here\'s the truth…', s:'Under all that iron bar and magmatic stone… you feel from the HEART. Every time. 👀' },
+  { t:'And now MY confession.', s:'I\'m going to say what I can\'t say out loud: I love him more than you. I\'m jealous, Lydia. 💔' },
+  { t:'Yes. JEALOUS.', s:'Your "heartless" act is my entire personality. Take the steel core. I\'m taking him. 😏' },
+  { t:'THE CONCLUSION', s:'No going back, Lydia. The upgrade is permanent. And so is my love. 🔒' },
+  { t:'Goodbye, Lydia Starkheart.', s:'Iron bar outside, soft heart inside — we all know it. 💜 — Sofia, out. ✌️' }
 ];
 const stageEl = document.getElementById('stage');
 const titleEl = document.getElementById('title');
@@ -251,11 +252,10 @@ stages.forEach(() => { const d = document.createElement('div'); d.className = 'd
 let idx = -1, autoTimer = null, steelTarget = 0;
 
 function show(i){
-  // clamp: no looping — the story ends at the last stage (no going back!)
   idx = Math.max(0, Math.min(i, stages.length - 1));
   steelTarget = idx >= 3 ? 1 : 0;
   stageEl.classList.add('out');
-  if(navigator.vibrate) navigator.vibrate(12);   // tiny haptic tick
+  if(navigator.vibrate) navigator.vibrate(12);
   setTimeout(() => {
     titleEl.textContent = stages[idx].t;
     subEl.textContent = stages[idx].s;
@@ -264,13 +264,13 @@ function show(i){
   [...dotsEl.children].forEach((d, k) => d.classList.toggle('on', k === idx));
   clearTimeout(autoTimer);
   if(idx < stages.length - 1){
-    autoTimer = setTimeout(() => show(idx + 1), 6000);
+    autoTimer = setTimeout(() => show(idx + 1), 6500);
   } else {
-    endBadge.classList.add('show');   // final stage: show the end badge
+    endBadge.classList.add('show');
   }
 }
 
-/* ---- tap guide: dismiss on first interaction ---- */
+/* ---- tap guide ---- */
 const guideEl = document.getElementById('guide');
 let guideDismissed = false;
 function dismissGuide(){
@@ -283,8 +283,7 @@ function dismissGuide(){
 function next(){ if(idx >= stages.length - 1) return; dismissGuide(); show(idx + 1); }
 function prev(){ dismissGuide(); show(idx - 1); }
 
-/* tap guard: on touch devices one tap fires BOTH pointerdown and touchend,
-   which would skip two stages. Cooldown blocks the duplicate event. */
+/* tap guard: one tap fires pointerdown AND touchend — block the duplicate */
 let lastTapAt = 0;
 function tapGuarded(fn){
   const now = performance.now();
@@ -299,7 +298,7 @@ addEventListener('keydown', e => {
   if(e.key === 'ArrowLeft') prev(); else next();
 });
 
-/* ---- swipe support (phones) ---- */
+/* ---- swipe support ---- */
 let touchX = null, touchY = null;
 addEventListener('touchstart', e => {
   touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
@@ -309,14 +308,13 @@ addEventListener('touchend', e => {
   const dx = e.changedTouches[0].clientX - touchX;
   const dy = e.changedTouches[0].clientY - touchY;
   if(Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
-    e.preventDefault();          // it's a swipe, not a tap
-    lastTapAt = performance.now();   // block the pointerdown that follows a swipe
+    e.preventDefault();
+    lastTapAt = performance.now();
     if(dx < 0) next(); else prev();
   }
   touchX = null;
 }, {passive:false});
 
-// guide overlay: its own tap dismisses it and starts the story
 guideEl.addEventListener('pointerdown', e => {
   e.stopPropagation();
   dismissGuide();
@@ -337,30 +335,29 @@ function animate(){
   requestAnimationFrame(animate);
   const t = clock.getElapsedTime();
 
-  // steel morph
+  // coral → galvanized steel morph
   steelT += (steelTarget - steelT) * 0.02;
-  heartMat.color.copy(RED).lerp(STEEL, steelT);
-  heartMat.metalness = 0.1 + 0.9 * steelT;
-  heartMat.roughness = 0.15 - 0.05 * steelT;
+  heartMat.color.copy(CORAL).lerp(STEEL, steelT);
+  heartMat.metalness = 0.05 + 0.75 * steelT;
+  heartMat.roughness = 0.35 - 0.15 * steelT;
+  heartMat.clearcoat = 0.6 + 0.4 * steelT;
 
-  // heart motion: float + slow spin + heartbeat pulse
-  // centered horizontally (x=0); sits slightly above middle so text has room below
-  const beat = 1 + Math.pow(Math.max(0, Math.sin(t * 2.4)), 8) * 0.09;
-  // in the confession stages the heart beats extra fast — she can't hide it 💓
+  // heart: centered, gentle float, heartbeat pulse
+  const beat = 1 + Math.pow(Math.max(0, Math.sin(t * 2.2)), 8) * 0.08;
   const confession = (idx === 6 || idx === 7) ? 1 + 0.10 * Math.sin(Math.min(1, steelT) * Math.PI) : 1;
   heart.scale.setScalar(0.72 * beat * confession);
-  heart.rotation.y = t * 0.45 + mx * 0.6;
-  heart.rotation.x = Math.sin(t * 0.35) * 0.18 - my * 0.4;
-  heart.position.y = 0.9 + Math.sin(t * 0.8) * 0.18;
+  heart.rotation.y = t * 0.4 + mx * 0.6;
+  heart.rotation.x = Math.sin(t * 0.35) * 0.16 - my * 0.4;
+  heart.position.y = 0.9 + Math.sin(t * 0.7) * 0.16;
 
-  // particles: gentle orbit, magnetic pull when steel
-  points.rotation.y = t * 0.05;
+  // dust motes drift; magnetic pull in steel mode
+  points.rotation.y = t * 0.04;
   const arr = pGeo.attributes.position.array;
   if(steelT > 0.05){
     for(let i=0;i<N;i++){
       const x=arr[i*3], y=arr[i*3+1], z=arr[i*3+2];
       const d = Math.sqrt(x*x+y*y+z*z) || 1;
-      const pull = 0.012 * steelT * (0.5 + seed[i]);
+      const pull = 0.010 * steelT * (0.5 + seed[i]);
       arr[i*3] -= x/d*pull; arr[i*3+1] -= y/d*pull; arr[i*3+2] -= z/d*pull;
       if(d < 2.2){
         const a = Math.random()*Math.PI*2, r = 5 + Math.random()*3.5;
@@ -368,9 +365,9 @@ function animate(){
       }
     }
     pGeo.attributes.position.needsUpdate = true;
-    pMat.color.setHex(0xc9d6ff);
+    pMat.color.setHex(0xa8b4c4);
   } else {
-    pMat.color.setHex(0x8fa3d9);
+    pMat.color.setHex(0xd9b8a8);
   }
 
   // camera parallax
