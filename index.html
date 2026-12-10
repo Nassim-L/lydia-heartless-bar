@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d1e">
 <title>LYDIA · The Heartless Bar</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -17,22 +18,23 @@
 
   /* ---- reactive text layer ---- */
   #ui {
-    position:fixed; inset:0; z-index:2; display:flex; flex-direction:column;
-    justify-content:space-between; align-items:center;
-    padding:calc(4vh + env(safe-area-inset-top)) 5vw calc(4vh + env(safe-area-inset-bottom));
+    position:fixed; inset:0; z-index:2;
+    padding:calc(4vh + env(safe-area-inset-top)) 5vw calc(3.5vh + env(safe-area-inset-bottom));
     pointer-events:none; text-align:center;
   }
-  #brand { font-size:clamp(0.7rem,1.6vw,0.85rem); letter-spacing:5px; text-transform:uppercase;
+  #brand { position:absolute; top:calc(4vh + env(safe-area-inset-top)); left:0; right:0;
+    font-size:clamp(0.7rem,1.6vw,0.85rem); letter-spacing:5px; text-transform:uppercase;
     color:#6b7a99; animation:fadein 1.2s ease both; }
   #stage {
+    position:absolute; left:50%; transform:translate(-50%, 0);
+    bottom:calc(12vh + env(safe-area-inset-bottom));
+    width:100%; padding:0 5vw;
     display:flex; flex-direction:column; align-items:center; gap:clamp(10px,2vh,18px);
     transition:opacity .45s ease, transform .45s ease;
-    position:absolute; left:50%; transform:translate(-50%, 0);
-    bottom:calc(11vh + env(safe-area-inset-bottom)); width:100%; padding:0 5vw;
   }
   #stage.out { opacity:0; transform:translate(-50%, 18px) scale(.97); }
   #title {
-    font-size:clamp(2rem,7.5vw,4.6rem); font-weight:900; letter-spacing:-1px; line-height:1.05;
+    font-size:clamp(1.9rem,7vw,4.2rem); font-weight:900; letter-spacing:-1px; line-height:1.05;
     background:linear-gradient(115deg,#9ecbff 0%,#e6c6ff 55%,#ffb3d9 100%);
     -webkit-background-clip:text; background-clip:text; color:transparent;
     filter:drop-shadow(0 0 30px rgba(150,160,255,0.25));
@@ -41,32 +43,33 @@
     line-height:1.6; font-weight:400; }
   #bottom { position:absolute; left:50%; transform:translateX(-50%);
     bottom:calc(3.5vh + env(safe-area-inset-bottom));
-    display:flex; flex-direction:column; align-items:center; gap:14px; }
+    display:flex; flex-direction:column; align-items:center; gap:12px; width:100%; padding:0 4vw; }
+  #endbadge {
+    font-size:clamp(0.62rem,1.8vw,0.8rem); letter-spacing:2px; text-transform:uppercase;
+    color:#ffd76a; font-weight:700; padding:7px 16px; border-radius:999px;
+    border:1px solid rgba(255,215,106,0.5); background:rgba(20,16,6,0.75);
+    opacity:0; transform:translateY(10px); transition:opacity .8s ease, transform .8s ease;
+    text-shadow:0 0 18px rgba(255,215,106,0.6);
+    white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis;
+  }
+  #endbadge.show { opacity:1; transform:translateY(0); }
   #dots { display:flex; gap:9px; }
   .dot { width:7px; height:7px; border-radius:50%; background:#2c3a58; transition:all .4s ease; }
   .dot.on { background:#a5b8ff; box-shadow:0 0 12px rgba(165,184,255,0.8); transform:scale(1.25); }
   #hint { font-size:clamp(0.65rem,1.5vw,0.8rem); color:#55648a; letter-spacing:2px;
     text-transform:uppercase; animation:blink 2.6s ease infinite; }
-  #endbadge {
-    font-size:clamp(0.7rem,2vw,0.9rem); letter-spacing:3px; text-transform:uppercase;
-    color:#ffd76a; font-weight:700; padding:8px 18px; border-radius:999px;
-    border:1px solid rgba(255,215,106,0.5); background:rgba(255,215,106,0.08);
-    opacity:0; transform:translateY(10px); transition:opacity .8s ease, transform .8s ease;
-    text-shadow:0 0 18px rgba(255,215,106,0.6);
-  }
-  #endbadge.show { opacity:1; transform:translateY(0); }
   @keyframes blink { 0%,100%{opacity:.35} 50%{opacity:.9} }
   @keyframes fadein { from{opacity:0; transform:translateY(-8px)} to{opacity:1; transform:none} }
 
   /* ---- tap guide overlay ---- */
   #guide {
     position:fixed; inset:0; z-index:5; display:flex; flex-direction:column;
-    justify-content:center; align-items:center; gap:22px;
-    background:rgba(5,6,15,0.45); backdrop-filter:blur(2px);
-    transition:opacity .6s ease; cursor:pointer;
+    justify-content:center; align-items:center; gap:24px;
+    background:rgba(5,6,15,0.5); backdrop-filter:blur(3px);
+    transition:opacity .6s ease;
   }
   #guide.hide { opacity:0; pointer-events:none; }
-  .ripple-wrap { position:relative; width:120px; height:120px;
+  .ripple-wrap { position:relative; width:130px; height:130px;
     display:flex; justify-content:center; align-items:center; }
   .ripple {
     position:absolute; inset:0; border-radius:50%;
@@ -77,23 +80,24 @@
   .ripple:nth-child(3) { animation-delay:1.2s; }
   @keyframes ripple {
     0% { transform:scale(.35); opacity:1; }
-    100% { transform:scale(1.15); opacity:0; }
+    100% { transform:scale(1.2); opacity:0; }
   }
   .finger {
-    font-size:3rem; animation:tapbounce 1.8s ease infinite;
+    font-size:3.2rem; animation:tapbounce 1.8s ease infinite;
     filter:drop-shadow(0 4px 14px rgba(150,160,255,0.5));
   }
   @keyframes tapbounce {
     0%,100% { transform:translateY(0) scale(1); }
-    12% { transform:translateY(-10px) scale(1.08); }
-    24% { transform:translateY(0) scale(.96); }
+    12% { transform:translateY(-12px) scale(1.1); }
+    24% { transform:translateY(0) scale(.95); }
   }
   #guide-txt {
-    font-size:clamp(1rem,3.5vw,1.3rem); letter-spacing:3px; text-transform:uppercase;
+    font-size:clamp(1rem,4vw,1.35rem); letter-spacing:3px; text-transform:uppercase;
     color:#c3cef0; font-weight:600;
     text-shadow:0 0 24px rgba(150,160,255,0.4);
   }
-  #guide-swipe { font-size:clamp(0.75rem,2.5vw,0.9rem); color:#7787ab; letter-spacing:1px; }
+  #guide-swipe { font-size:clamp(0.75rem,2.8vw,0.95rem); color:#7787ab; letter-spacing:1px;
+    padding:0 6vw; text-align:center; }
 </style>
 </head>
 <body>
@@ -106,7 +110,7 @@
     <p id="sub"></p>
   </div>
   <div id="bottom">
-    <div id="endbadge">⚡ UPGRADE COMPLETE · NO GOING BACK ⚡</div>
+    <div id="endbadge">⚡ Upgrade complete · no going back ⚡</div>
     <div id="dots"></div>
     <div id="hint">tap · click · any key</div>
   </div>
@@ -117,8 +121,8 @@
     <div class="ripple"></div><div class="ripple"></div><div class="ripple"></div>
     <div class="finger">👆</div>
   </div>
-  <div id="guide-txt">Tap anywhere to continue</div>
-  <div id="guide-swipe">…or swipe left / right · for Lydia 💜</div>
+  <div id="guide-txt">Sofia has a message for you</div>
+  <div id="guide-swipe">tap anywhere · or swipe left / right · for Lydia 💜</div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -129,7 +133,7 @@ const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.1;
+renderer.toneMappingExposure = 1.05;
 
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0x070a16, 0.028);
@@ -202,7 +206,7 @@ scene.add(heart);
 const RED  = new THREE.Color(0xc21f4a);
 const STEEL = new THREE.Color(0xd7e0ec);
 
-/* ============ PARTICLES ============ */
+/* ============ PARTICLES (fewer on phones for smooth fps) ============ */
 const isMobile = Math.min(innerWidth, innerHeight) < 700 || 'ontouchstart' in window;
 const N = isMobile ? 900 : 1800;
 const pGeo = new THREE.BufferGeometry();
@@ -223,20 +227,25 @@ const pMat = new THREE.PointsMaterial({
 const points = new THREE.Points(pGeo, pMat);
 scene.add(points);
 
-/* ============ REACTIVE STAGES ============ */
+/* ============ REACTIVE STAGES — Sofia's comedy roast 💅 ============ */
 const stages = [
-  { t:'LYDIA', s:'Welcome to the Heartless Bar.' },
-  { t:'A heart is just a muscle.', s:'Pump. Squeeze. Repeat. Nothing magical about it.' },
-  { t:'So we feel from the brain.', s:'Feelings live upstairs. The heart is just hardware. 🧠' },
-  { t:'Upgrading hardware…', s:'Installing steel-stone magnetic core.' },
-  { t:'STEEL · STONE · MAGNETIC', s:'Forged core. Zero weakness. Maximum attraction.' },
-  { t:'Heartless outside.', s:'Magnetic inside. Good vibes get pulled in. Bad vibes get repelled.' },
-  { t:'Happy day, Lydia 💜', s:'Steel core · stone soul · brain full of joy. (tap to replay)' }
+  { t:'Hey Lydia 💅', s:'It\'s Sofia. Your best friend with zero filter. Sit down, bestie.' },
+  { t:'So… I heard your excuse.', s:'"We don\'t feel with the heart — it\'s JUST a muscle. Feelings come from the BRAIN." 🧠' },
+  { t:'Bestie… really?', s:'Your brain said "pizza at 2am" and your heart said "no." Guess who ordered the pizza? 🍕' },
+  { t:'A muscle? EXCUSE me.', s:'That muscle beats 100,000 times a day WITHOUT you asking. That\'s not a muscle, that\'s loyalty. 💪' },
+  { t:'Your brain? Please.', s:'Your brain\'s biggest achievement is overthinking texts for 3 hours. 😂' },
+  { t:'So we\'re upgrading you anyway.', s:'Steel-stone magnetic core installed. Because SOME women need armor. 🔩🧲' },
+  { t:'…but let\'s be honest.', s:'You don\'t feel from the brain. You feel from the HEART. You\'re just scared to admit it. 👀' },
+  { t:'And that\'s okay, bestie.', s:'Steel heart, magnetic soul — and yes, it\'s for SOMEONE. I see you. 💜' },
+  { t:'Love you. Now stop making experiences on him.', s:'…you know who. 😏' },
+  { t:'THE CONCLUSION', s:'There is no going back, Lydia. The upgrade is permanent. 🔒' },
+  { t:'Goodbye, Lydia Starkheart.', s:'Steel core. Magnetic soul. Zero regrets. 💜 — Sofia, out. ✌️' }
 ];
 const stageEl = document.getElementById('stage');
 const titleEl = document.getElementById('title');
 const subEl = document.getElementById('sub');
 const dotsEl = document.getElementById('dots');
+const endBadge = document.getElementById('endbadge');
 stages.forEach(() => { const d = document.createElement('div'); d.className = 'dot'; dotsEl.appendChild(d); });
 
 let idx = -1, autoTimer = null, steelTarget = 0;
@@ -257,13 +266,9 @@ function show(i){
   if(idx < stages.length - 1){
     autoTimer = setTimeout(() => show(idx + 1), 6000);
   } else {
-    // final stage: stop auto-advance, show the end badge
-    endBadge.classList.add('show');
+    endBadge.classList.add('show');   // final stage: show the end badge
   }
 }
-
-/* ---- end badge on the last stage ---- */
-const endBadge = document.getElementById('endbadge');
 
 /* ---- tap guide: dismiss on first interaction ---- */
 const guideEl = document.getElementById('guide');
@@ -278,7 +283,17 @@ function dismissGuide(){
 function next(){ if(idx >= stages.length - 1) return; dismissGuide(); show(idx + 1); }
 function prev(){ dismissGuide(); show(idx - 1); }
 
-addEventListener('pointerdown', next);
+/* tap guard: on touch devices one tap fires BOTH pointerdown and touchend,
+   which would skip two stages. Cooldown blocks the duplicate event. */
+let lastTapAt = 0;
+function tapGuarded(fn){
+  const now = performance.now();
+  if(now - lastTapAt < 350) return;
+  lastTapAt = now;
+  fn();
+}
+
+addEventListener('pointerdown', () => tapGuarded(next));
 addEventListener('keydown', e => {
   if(e.key === 'Tab') return;
   if(e.key === 'ArrowLeft') prev(); else next();
@@ -294,15 +309,19 @@ addEventListener('touchend', e => {
   const dx = e.changedTouches[0].clientX - touchX;
   const dy = e.changedTouches[0].clientY - touchY;
   if(Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
-    // it's a swipe: don't double-fire the tap handler
-    e.preventDefault();
+    e.preventDefault();          // it's a swipe, not a tap
+    lastTapAt = performance.now();   // block the pointerdown that follows a swipe
     if(dx < 0) next(); else prev();
   }
   touchX = null;
 }, {passive:false});
 
-// guide also dismisses on its own tap
- guideEl.addEventListener('pointerdown', e => { e.stopPropagation(); dismissGuide(); show(0); });
+// guide overlay: its own tap dismisses it and starts the story
+guideEl.addEventListener('pointerdown', e => {
+  e.stopPropagation();
+  dismissGuide();
+  show(0);
+});
 
 show(0);
 
@@ -321,18 +340,18 @@ function animate(){
   // steel morph
   steelT += (steelTarget - steelT) * 0.02;
   heartMat.color.copy(RED).lerp(STEEL, steelT);
-  heartMat.metalness = 0.15 + 0.85 * steelT;
-  heartMat.roughness = 0.12 - 0.02 * steelT;
-  heartMat.clearcoat = 1.0;
+  heartMat.metalness = 0.1 + 0.9 * steelT;
+  heartMat.roughness = 0.15 - 0.05 * steelT;
 
   // heart motion: float + slow spin + heartbeat pulse
+  // centered horizontally (x=0); sits slightly above middle so text has room below
   const beat = 1 + Math.pow(Math.max(0, Math.sin(t * 2.4)), 8) * 0.09;
   // in the confession stages the heart beats extra fast — she can't hide it 💓
   const confession = (idx === 6 || idx === 7) ? 1 + 0.10 * Math.sin(Math.min(1, steelT) * Math.PI) : 1;
   heart.scale.setScalar(0.72 * beat * confession);
   heart.rotation.y = t * 0.45 + mx * 0.6;
   heart.rotation.x = Math.sin(t * 0.35) * 0.18 - my * 0.4;
-  heart.position.y = 1.9 + Math.sin(t * 0.8) * 0.22;
+  heart.position.y = 0.9 + Math.sin(t * 0.8) * 0.18;
 
   // particles: gentle orbit, magnetic pull when steel
   points.rotation.y = t * 0.05;
