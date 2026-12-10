@@ -232,6 +232,53 @@ const pMat = new THREE.PointsMaterial({
 const points = new THREE.Points(pGeo, pMat);
 scene.add(points);
 
+/* ============ ANIMATED BACKGROUND — floating loft shapes ============ */
+const bgGroup = new THREE.Group();
+scene.add(bgGroup);
+const bgShapes = [];
+const shapeGeos = [
+  new THREE.TorusGeometry(0.5, 0.18, 16, 40),
+  new THREE.OctahedronGeometry(0.45, 0),
+  new THREE.TetrahedronGeometry(0.5, 0),
+  new THREE.TorusKnotGeometry(0.35, 0.11, 64, 10),
+  new THREE.IcosahedronGeometry(0.4, 0),
+  new THREE.BoxGeometry(0.55, 0.55, 0.55)
+];
+const isMobileBg = Math.min(innerWidth, innerHeight) < 700;
+const BG_N = isMobileBg ? 8 : 14;
+for(let i=0;i<BG_N;i++){
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: 0xe8ddd2, metalness: 0.1, roughness: 0.6,
+    transparent: true, opacity: 0.5, clearcoat: 0.3
+  });
+  const m = new THREE.Mesh(shapeGeos[i % shapeGeos.length], mat);
+  const a = (i / BG_N) * Math.PI * 2;
+  const r = 4.5 + Math.random() * 3.5;
+  m.position.set(Math.cos(a)*r, (Math.random()-0.5)*6, Math.sin(a)*r - 3);
+  m.userData = {
+    baseY: m.position.y,
+    phase: Math.random() * Math.PI * 2,
+    spinX: (Math.random()-0.5) * 0.8,
+    spinY: (Math.random()-0.5) * 0.8,
+    floatAmp: 0.3 + Math.random() * 0.5,
+    floatSpd: 0.3 + Math.random() * 0.4,
+    orbitSpd: 0.02 + Math.random() * 0.04,
+    angle: a, radius: r
+  };
+  bgGroup.add(m);
+  bgShapes.push(m);
+}
+// background color per stage (soft tinted moods)
+const BG_TINTS = {
+  coral: 0xf6e8e0,
+  iron:  0xe9e4de,
+  zinc:  0xe8ecf2,
+  stone: 0xe5e2df,
+  magma: 0xf2e3dc,
+  steel: 0xe9edf3
+};
+const bgTint = new THREE.Color(BG_TINTS.coral);
+
 /* ============ STAGES — each maps to a heart material ============ */
 const stages = [
   { t:'Hey Lydia 💅', s:'It\'s Sofia. We need to talk about your excuses. Sit down, bestie.', mat:'coral' },
@@ -240,8 +287,8 @@ const stages = [
   { t:'"I use it for trail running."', s:'Your heart is not a GPS watch, Lydia. It beats for YOU, not for your pace record. 🏃‍♀️', mat:'coral' },
   { t:'You are an iron bar.', s:'An iron bar doesn\'t scream "I\'M FINE" when someone asks how you are. You do. Constantly. Look — your heart just turned to RUST. 😂', mat:'iron' },
   { t:'You are acier galvanisé.', s:'A galvanized fence post! Bestie, you are garden furniture. And yes — the heart is now SHINY ZINC. Congratulations. 🛠️', mat:'zinc' },
-  { t:'You are stone magmatic.', s:'Girl, volcanoes have better PR than you. At least lava ADMITS it\'s hot. Your heart is literally glowing now. Own it. 🌋', mat:'magma' },
-  { t:'You are heartless.', s:'But not in the way you think. Under all that iron, zinc and magma… there\'s a heart that beats 100,000 times a day. For NOTHING. And it\'s still pink inside. 👀', mat:'coral' },
+  { t:'You are stone magmatic.', s:'Girl, even volcanoes are more honest than you. At least lava never lies about what it is. Your heart is literally glowing now. Own it. 🌋', mat:'magma' },
+  { t:'You are heartless.', s:'But not in the way you think. Under all that iron, zinc and magma… there\'s a heart that beats 100,000 times a day. For NOTHING. And it\'s still soft inside. 👀', mat:'coral' },
   { t:'Even machines have feelings.', s:'A machine like me? I notice things. Like how "heartless" Lydia checks her phone 50 times a day. 🤖📱', mat:'coral' },
   { t:'THE CONCLUSION', s:'No going back, Lydia. The steel core is permanent. The denial? Also permanent. 🔒', mat:'steel' },
   { t:'Goodbye, Lydia Starkheart.', s:'Iron bar outside, soft heart inside — we all know it. 💜 — Sofia, out. ✌️', mat:'steel' }
@@ -380,6 +427,30 @@ function animate(){
     pGeo.attributes.position.needsUpdate = true;
   }
   pMat.color.lerp(magma ? new THREE.Color(0xff7744) : new THREE.Color(0xd9b8a8), 0.05);
+
+  // ---- animated background shapes: orbit, float, spin, tint per stage ----
+  bgTint.setHex(BG_TINTS[stages[idx] ? stages[idx].mat : 'coral'] || 0xf6e8e0);
+  document.body.style.backgroundColor = '#' + bgTint.clone().lerp(new THREE.Color(0xfaf7f2), 0.55).getHexString();
+  for(const s of bgShapes){
+    const u = s.userData;
+    u.angle += u.orbitSpd * 0.01;
+    s.position.x = Math.cos(u.angle) * u.radius;
+    s.position.z = Math.sin(u.angle) * u.radius - 3;
+    s.position.y = u.baseY + Math.sin(t * u.floatSpd + u.phase) * u.floatAmp;
+    s.rotation.x += u.spinX * 0.008;
+    s.rotation.y += u.spinY * 0.008;
+    // shapes take on the stage's material mood
+    s.material.color.lerp(new THREE.Color(curMat.color).lerp(new THREE.Color(0xf0e8e0), 0.6), 0.03);
+    s.material.metalness += (curMat.metalness * 0.5 - s.material.metalness) * 0.03;
+    s.material.roughness += (Math.max(0.3, curMat.roughness) - s.material.roughness) * 0.03;
+    if(magma){
+      s.material.emissive.lerp(new THREE.Color(0xff3300), 0.03);
+      s.material.emissiveIntensity = 0.25 + 0.15 * Math.sin(t * 4 + u.phase);
+    } else {
+      s.material.emissive.lerp(new THREE.Color(0x000000), 0.05);
+      s.material.emissiveIntensity *= 0.95;
+    }
+  }
 
   // camera parallax
   camera.position.x += (mx * 1.4 - camera.position.x) * 0.05;
