@@ -248,8 +248,8 @@ const isMobileBg = Math.min(innerWidth, innerHeight) < 700;
 const BG_N = isMobileBg ? 8 : 14;
 for(let i=0;i<BG_N;i++){
   const mat = new THREE.MeshPhysicalMaterial({
-    color: 0xe8ddd2, metalness: 0.1, roughness: 0.6,
-    transparent: true, opacity: 0.5, clearcoat: 0.3
+    color: 0xd8c8b8, metalness: 0.15, roughness: 0.5,
+    transparent: true, opacity: 0.75, clearcoat: 0.4
   });
   const m = new THREE.Mesh(shapeGeos[i % shapeGeos.length], mat);
   const a = (i / BG_N) * Math.PI * 2;
@@ -440,7 +440,7 @@ function animate(){
     s.rotation.x += u.spinX * 0.008;
     s.rotation.y += u.spinY * 0.008;
     // shapes take on the stage's material mood
-    s.material.color.lerp(new THREE.Color(curMat.color).lerp(new THREE.Color(0xf0e8e0), 0.6), 0.03);
+    s.material.color.lerp(new THREE.Color(curMat.color).lerp(new THREE.Color(0xc8b8a8), 0.4), 0.03);
     s.material.metalness += (curMat.metalness * 0.5 - s.material.metalness) * 0.03;
     s.material.roughness += (Math.max(0.3, curMat.roughness) - s.material.roughness) * 0.03;
     if(magma){
