@@ -248,8 +248,8 @@ const isMobileBg = Math.min(innerWidth, innerHeight) < 700;
 const BG_N = isMobileBg ? 8 : 14;
 for(let i=0;i<BG_N;i++){
   const mat = new THREE.MeshPhysicalMaterial({
-    color: 0x8a7868, metalness: 0.3, roughness: 0.3,
-    transparent: true, opacity: 0.9, clearcoat: 0.6
+    color: 0x5a4838, metalness: 0.4, roughness: 0.25,
+    transparent: true, opacity: 0.95, clearcoat: 0.7
   });
   const m = new THREE.Mesh(shapeGeos[i % shapeGeos.length], mat);
   const a = (i / BG_N) * Math.PI * 2;
@@ -278,6 +278,52 @@ const BG_TINTS = {
   steel: 0xe9edf3
 };
 const bgTint = new THREE.Color(BG_TINTS.coral);
+
+/* ============ STAGE-SPECIFIC PROP ANIMATIONS ============ */
+const props = {};
+// iron bar: a cold metal bar floating beside the heart
+(function(){
+  const g = new THREE.Group();
+  const bar = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.12, 0.12, 2.6, 24),
+    new THREE.MeshPhysicalMaterial({color:0x6e6259, metalness:0.9, roughness:0.6})
+  );
+  bar.rotation.z = Math.PI / 5;
+  g.add(bar);
+  g.position.set(2.2, 1.2, 0);
+  g.visible = false;
+  scene.add(g);
+  props.iron = g;
+})();
+// zinc plate: shiny galvanised sheet
+(function(){
+  const g = new THREE.Group();
+  const plate = new THREE.Mesh(
+    new THREE.BoxGeometry(1.8, 1.2, 0.08),
+    new THREE.MeshPhysicalMaterial({color:0xc9d3dd, metalness:0.95, roughness:0.15, clearcoat:1})
+  );
+  g.add(plate);
+  g.position.set(-2.3, 1.4, 0);
+  g.visible = false;
+  scene.add(g);
+  props.zinc = g;
+})();
+// magma: glowing lava rocks orbiting
+(function(){
+  const g = new THREE.Group();
+  for(let i=0;i<5;i++){
+    const rock = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(0.22, 0),
+      new THREE.MeshPhysicalMaterial({color:0x3a1f16, emissive:0xff4400, emissiveIntensity:1.2, roughness:0.7})
+    );
+    rock.userData.a = (i/5)*Math.PI*2;
+    g.add(rock);
+  }
+  g.position.set(0, 0.9, 0);
+  g.visible = false;
+  scene.add(g);
+  props.magma = g;
+})();
 
 /* ============ STAGES — each maps to a heart material ============ */
 const stages = [
@@ -402,12 +448,13 @@ function animate(){
     heartMat.emissiveIntensity = curMat.ei * (0.85 + 0.3 * Math.sin(t * 5) + 0.1 * Math.sin(t * 13));
   }
 
-  // heart motion
+  // heart motion — stays centered, never drifts down
   const beat = 1 + Math.pow(Math.max(0, Math.sin(t * 2.2)), 8) * 0.08;
   heart.scale.setScalar(0.72 * beat);
   heart.rotation.y = t * 0.4 + mx * 0.6;
   heart.rotation.x = Math.sin(t * 0.35) * 0.16 - my * 0.4;
-  heart.position.y = 0.9 + Math.sin(t * 0.7) * 0.16;
+  heart.position.y = 0.9 + Math.sin(t * 0.7) * 0.10;   // gentle bob only
+  heart.position.x = 0;                                 // never drift sideways
 
   // particles
   points.rotation.y = t * 0.04;
@@ -439,8 +486,13 @@ function animate(){
     s.position.y = u.baseY + Math.sin(t * u.floatSpd + u.phase) * u.floatAmp;
     s.rotation.x += u.spinX * 0.008;
     s.rotation.y += u.spinY * 0.008;
+    // keep shapes AWAY from the heart: hide/shrink when they pass near center
+    const distToHeart = Math.sqrt(s.position.x*s.position.x + (s.position.y-0.9)*(s.position.y-0.9) + s.position.z*s.position.z);
+    const near = distToHeart < 2.6;
+    s.material.opacity += ((near ? 0.08 : 0.95) - s.material.opacity) * 0.08;
+    s.scale.setScalar(near ? 0.55 : 1.0);
     // shapes take on the stage's material mood
-    s.material.color.lerp(new THREE.Color(curMat.color).lerp(new THREE.Color(0x7a6858), 0.25), 0.03);
+    s.material.color.lerp(new THREE.Color(curMat.color).lerp(new THREE.Color(0x4a3828), 0.2), 0.03);
     s.material.metalness += (curMat.metalness * 0.5 - s.material.metalness) * 0.03;
     s.material.roughness += (Math.max(0.3, curMat.roughness) - s.material.roughness) * 0.03;
     if(magma){
@@ -450,6 +502,28 @@ function animate(){
       s.material.emissive.lerp(new THREE.Color(0x000000), 0.05);
       s.material.emissiveIntensity *= 0.95;
     }
+  }
+
+  // ---- stage props: show/hide + animate per material ----
+  const stageMat = stages[idx] ? stages[idx].mat : 'coral';
+  for(const k in props) props[k].visible = (k === stageMat);
+  if(props.iron.visible){
+    props.iron.rotation.y = t * 0.6;
+    props.iron.position.y = 1.2 + Math.sin(t * 1.2) * 0.15;
+    props.iron.rotation.x = Math.sin(t * 0.8) * 0.2;
+  }
+  if(props.zinc.visible){
+    props.zinc.rotation.y = t * 0.8;
+    props.zinc.rotation.z = Math.sin(t * 0.9) * 0.25;
+    props.zinc.position.y = 1.4 + Math.sin(t * 1.4) * 0.12;
+  }
+  if(props.magma.visible){
+    props.magma.children.forEach((rock, i) => {
+      rock.userData.a += 0.02;
+      rock.position.set(Math.cos(rock.userData.a) * 1.6, Math.sin(t * 2 + i) * 0.3, Math.sin(rock.userData.a) * 1.6);
+      rock.rotation.x += 0.03; rock.rotation.y += 0.02;
+      rock.material.emissiveIntensity = 1.0 + 0.5 * Math.sin(t * 5 + i * 2);
+    });
   }
 
   // camera parallax
