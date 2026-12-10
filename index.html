@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>LYDIA · The Heartless Bar</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; overflow:hidden; touch-action:manipulation; overscroll-behavior:none; }
+  body {
+    background:
+      radial-gradient(120% 90% at 50% 10%, #101630 0%, #0a0d1e 45%, #05060f 100%);
+    color:#eef2fb; font-family:'Segoe UI', system-ui, -apple-system, sans-serif;
+    user-select:none; -webkit-user-select:none;
+  }
+  #bg { position:fixed; inset:0; z-index:0; display:block; }
+
+  /* ---- reactive text layer ---- */
+  #ui {
+    position:fixed; inset:0; z-index:2; display:flex; flex-direction:column;
+    justify-content:space-between; align-items:center;
+    padding:calc(4vh + env(safe-area-inset-top)) 5vw calc(4vh + env(safe-area-inset-bottom));
+    pointer-events:none; text-align:center;
+  }
+  #brand { font-size:clamp(0.7rem,1.6vw,0.85rem); letter-spacing:5px; text-transform:uppercase;
+    color:#6b7a99; animation:fadein 1.2s ease both; }
+  #stage {
+    display:flex; flex-direction:column; align-items:center; gap:clamp(10px,2vh,18px);
+    transition:opacity .45s ease, transform .45s ease;
+    position:absolute; left:50%; transform:translate(-50%, 0);
+    bottom:calc(11vh + env(safe-area-inset-bottom)); width:100%; padding:0 5vw;
+  }
+  #stage.out { opacity:0; transform:translate(-50%, 18px) scale(.97); }
+  #title {
+    font-size:clamp(2rem,7.5vw,4.6rem); font-weight:900; letter-spacing:-1px; line-height:1.05;
+    background:linear-gradient(115deg,#9ecbff 0%,#e6c6ff 55%,#ffb3d9 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 0 30px rgba(150,160,255,0.25));
+  }
+  #sub { font-size:clamp(0.95rem,2.4vw,1.25rem); color:#9fb0cf; max-width:min(560px,88vw);
+    line-height:1.6; font-weight:400; }
+  #bottom { position:absolute; left:50%; transform:translateX(-50%);
+    bottom:calc(3.5vh + env(safe-area-inset-bottom));
+    display:flex; flex-direction:column; align-items:center; gap:14px; }
+  #dots { display:flex; gap:9px; }
+  .dot { width:7px; height:7px; border-radius:50%; background:#2c3a58; transition:all .4s ease; }
+  .dot.on { background:#a5b8ff; box-shadow:0 0 12px rgba(165,184,255,0.8); transform:scale(1.25); }
+  #hint { font-size:clamp(0.65rem,1.5vw,0.8rem); color:#55648a; letter-spacing:2px;
+    text-transform:uppercase; animation:blink 2.6s ease infinite; }
+  #endbadge {
+    font-size:clamp(0.7rem,2vw,0.9rem); letter-spacing:3px; text-transform:uppercase;
+    color:#ffd76a; font-weight:700; padding:8px 18px; border-radius:999px;
+    border:1px solid rgba(255,215,106,0.5); background:rgba(255,215,106,0.08);
+    opacity:0; transform:translateY(10px); transition:opacity .8s ease, transform .8s ease;
+    text-shadow:0 0 18px rgba(255,215,106,0.6);
+  }
+  #endbadge.show { opacity:1; transform:translateY(0); }
+  @keyframes blink { 0%,100%{opacity:.35} 50%{opacity:.9} }
+  @keyframes fadein { from{opacity:0; transform:translateY(-8px)} to{opacity:1; transform:none} }
+
+  /* ---- tap guide overlay ---- */
+  #guide {
+    position:fixed; inset:0; z-index:5; display:flex; flex-direction:column;
+    justify-content:center; align-items:center; gap:22px;
+    background:rgba(5,6,15,0.45); backdrop-filter:blur(2px);
+    transition:opacity .6s ease; cursor:pointer;
+  }
+  #guide.hide { opacity:0; pointer-events:none; }
+  .ripple-wrap { position:relative; width:120px; height:120px;
+    display:flex; justify-content:center; align-items:center; }
+  .ripple {
+    position:absolute; inset:0; border-radius:50%;
+    border:2px solid rgba(165,184,255,0.8);
+    animation:ripple 1.8s ease-out infinite;
+  }
+  .ripple:nth-child(2) { animation-delay:.6s; }
+  .ripple:nth-child(3) { animation-delay:1.2s; }
+  @keyframes ripple {
+    0% { transform:scale(.35); opacity:1; }
+    100% { transform:scale(1.15); opacity:0; }
+  }
+  .finger {
+    font-size:3rem; animation:tapbounce 1.8s ease infinite;
+    filter:drop-shadow(0 4px 14px rgba(150,160,255,0.5));
+  }
+  @keyframes tapbounce {
+    0%,100% { transform:translateY(0) scale(1); }
+    12% { transform:translateY(-10px) scale(1.08); }
+    24% { transform:translateY(0) scale(.96); }
+  }
+  #guide-txt {
+    font-size:clamp(1rem,3.5vw,1.3rem); letter-spacing:3px; text-transform:uppercase;
+    color:#c3cef0; font-weight:600;
+    text-shadow:0 0 24px rgba(150,160,255,0.4);
+  }
+  #guide-swipe { font-size:clamp(0.75rem,2.5vw,0.9rem); color:#7787ab; letter-spacing:1px; }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<div id="ui">
+  <div id="brand">The Heartless Bar</div>
+  <div id="stage">
+    <h1 id="title"></h1>
+    <p id="sub"></p>
+  </div>
+  <div id="bottom">
+    <div id="endbadge">⚡ UPGRADE COMPLETE · NO GOING BACK ⚡</div>
+    <div id="dots"></div>
+    <div id="hint">tap · click · any key</div>
+  </div>
+</div>
+
+<div id="guide">
+  <div class="ripple-wrap">
+    <div class="ripple"></div><div class="ripple"></div><div class="ripple"></div>
+    <div class="finger">👆</div>
+  </div>
+  <div id="guide-txt">Tap anywhere to continue</div>
+  <div id="guide-swipe">…or swipe left / right · for Lydia 💜</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ============ RENDERER / SCENE ============ */
+const canvas = document.getElementById('bg');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x070a16, 0.028);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+camera.position.set(0, 0, 11);
+
+function resize(){
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  // keep heart framed on tall phones
+  camera.position.z = w < 600 ? 14 : 11;
+}
+addEventListener('resize', resize); resize();
+
+/* ============ ENVIRONMENT (reflections for steel) ============ */
+(function(){
+  const c = document.createElement('canvas'); c.width = 32; c.height = 256;
+  const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0.0, '#bcd6ff');
+  grad.addColorStop(0.45, '#3a4468');
+  grad.addColorStop(0.75, '#141827');
+  grad.addColorStop(1.0, '#ff9ecf');
+  g.fillStyle = grad; g.fillRect(0, 0, 32, 256);
+  const tex = new THREE.CanvasTexture(c);
+  const envScene = new THREE.Scene();
+  envScene.add(new THREE.Mesh(
+    new THREE.SphereGeometry(80, 32, 32),
+    new THREE.MeshBasicMaterial({map:tex, side:THREE.BackSide})
+  ));
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+})();
+
+/* ============ LIGHTS ============ */
+scene.add(new THREE.AmbientLight(0x8fa3cc, 0.35));
+const key = new THREE.DirectionalLight(0xcfe0ff, 1.4); key.position.set(4, 6, 8); scene.add(key);
+const rim = new THREE.DirectionalLight(0xc084fc, 1.1); rim.position.set(-6, -2, -4); scene.add(rim);
+const warm = new THREE.PointLight(0xff87b8, 0.9, 40); warm.position.set(-3, -4, 5); scene.add(warm);
+
+/* ============ HEART (proper extruded shape) ============ */
+function makeHeartGeometry(){
+  const s = new THREE.Shape();
+  s.moveTo(5, 5);
+  s.bezierCurveTo(5, 5, 4, 0, 0, 0);
+  s.bezierCurveTo(-6, 0, -6, 7, -6, 7);
+  s.bezierCurveTo(-6, 11, -3, 15.4, 5, 19);
+  s.bezierCurveTo(12, 15.4, 16, 11, 16, 7);
+  s.bezierCurveTo(16, 7, 16, 5, 12, 5);
+  s.bezierCurveTo(12, 3.5, 10, 1.75, 7.5, 1.75);
+  const geo = new THREE.ExtrudeGeometry(s, {
+    depth: 3.2, bevelEnabled: true, bevelSegments: 14,
+    bevelSize: 1.6, bevelThickness: 2.6, curveSegments: 48, steps: 2
+  });
+  geo.center();
+  geo.rotateZ(Math.PI);          // point down
+  geo.scale(0.16, 0.16, 0.16);
+  return geo;
+}
+
+const heartMat = new THREE.MeshPhysicalMaterial({
+  color: 0xc21f4a, metalness: 0.1, roughness: 0.15,
+  clearcoat: 1.0, clearcoatRoughness: 0.1, envMapIntensity: 0.55
+});
+const heart = new THREE.Mesh(makeHeartGeometry(), heartMat);
+scene.add(heart);
+
+const RED  = new THREE.Color(0xc21f4a);
+const STEEL = new THREE.Color(0xd7e0ec);
+
+/* ============ PARTICLES ============ */
+const isMobile = Math.min(innerWidth, innerHeight) < 700 || 'ontouchstart' in window;
+const N = isMobile ? 900 : 1800;
+const pGeo = new THREE.BufferGeometry();
+const pos = new Float32Array(N*3), seed = new Float32Array(N);
+for(let i=0;i<N;i++){
+  const a = Math.random()*Math.PI*2;
+  const r = 3.2 + Math.random()*5.5;
+  pos[i*3]   = Math.cos(a)*r;
+  pos[i*3+1] = (Math.random()-0.5)*7;
+  pos[i*3+2] = Math.sin(a)*r - 1;
+  seed[i] = Math.random();
+}
+pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+const pMat = new THREE.PointsMaterial({
+  color: 0x9fb4ff, size: 0.05, transparent: true, opacity: 0.75,
+  sizeAttenuation: true, depthWrite: false
+});
+const points = new THREE.Points(pGeo, pMat);
+scene.add(points);
+
+/* ============ REACTIVE STAGES ============ */
+const stages = [
+  { t:'LYDIA', s:'Welcome to the Heartless Bar.' },
+  { t:'A heart is just a muscle.', s:'Pump. Squeeze. Repeat. Nothing magical about it.' },
+  { t:'So we feel from the brain.', s:'Feelings live upstairs. The heart is just hardware. 🧠' },
+  { t:'Upgrading hardware…', s:'Installing steel-stone magnetic core.' },
+  { t:'STEEL · STONE · MAGNETIC', s:'Forged core. Zero weakness. Maximum attraction.' },
+  { t:'Heartless outside.', s:'Magnetic inside. Good vibes get pulled in. Bad vibes get repelled.' },
+  { t:'Happy day, Lydia 💜', s:'Steel core · stone soul · brain full of joy. (tap to replay)' }
+];
+const stageEl = document.getElementById('stage');
+const titleEl = document.getElementById('title');
+const subEl = document.getElementById('sub');
+const dotsEl = document.getElementById('dots');
+stages.forEach(() => { const d = document.createElement('div'); d.className = 'dot'; dotsEl.appendChild(d); });
+
+let idx = -1, autoTimer = null, steelTarget = 0;
+
+function show(i){
+  // clamp: no looping — the story ends at the last stage (no going back!)
+  idx = Math.max(0, Math.min(i, stages.length - 1));
+  steelTarget = idx >= 3 ? 1 : 0;
+  stageEl.classList.add('out');
+  if(navigator.vibrate) navigator.vibrate(12);   // tiny haptic tick
+  setTimeout(() => {
+    titleEl.textContent = stages[idx].t;
+    subEl.textContent = stages[idx].s;
+    stageEl.classList.remove('out');
+  }, 380);
+  [...dotsEl.children].forEach((d, k) => d.classList.toggle('on', k === idx));
+  clearTimeout(autoTimer);
+  if(idx < stages.length - 1){
+    autoTimer = setTimeout(() => show(idx + 1), 6000);
+  } else {
+    // final stage: stop auto-advance, show the end badge
+    endBadge.classList.add('show');
+  }
+}
+
+/* ---- end badge on the last stage ---- */
+const endBadge = document.getElementById('endbadge');
+
+/* ---- tap guide: dismiss on first interaction ---- */
+const guideEl = document.getElementById('guide');
+let guideDismissed = false;
+function dismissGuide(){
+  if(guideDismissed) return;
+  guideDismissed = true;
+  guideEl.classList.add('hide');
+  setTimeout(() => guideEl.remove(), 700);
+}
+
+function next(){ if(idx >= stages.length - 1) return; dismissGuide(); show(idx + 1); }
+function prev(){ dismissGuide(); show(idx - 1); }
+
+addEventListener('pointerdown', next);
+addEventListener('keydown', e => {
+  if(e.key === 'Tab') return;
+  if(e.key === 'ArrowLeft') prev(); else next();
+});
+
+/* ---- swipe support (phones) ---- */
+let touchX = null, touchY = null;
+addEventListener('touchstart', e => {
+  touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
+}, {passive:true});
+addEventListener('touchend', e => {
+  if(touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  const dy = e.changedTouches[0].clientY - touchY;
+  if(Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
+    // it's a swipe: don't double-fire the tap handler
+    e.preventDefault();
+    if(dx < 0) next(); else prev();
+  }
+  touchX = null;
+}, {passive:false});
+
+// guide also dismisses on its own tap
+ guideEl.addEventListener('pointerdown', e => { e.stopPropagation(); dismissGuide(); show(0); });
+
+show(0);
+
+/* ============ ANIMATION ============ */
+let mx = 0, my = 0, steelT = 0;
+addEventListener('pointermove', e => {
+  mx = e.clientX / innerWidth - 0.5;
+  my = e.clientY / innerHeight - 0.5;
+});
+
+const clock = new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+
+  // steel morph
+  steelT += (steelTarget - steelT) * 0.02;
+  heartMat.color.copy(RED).lerp(STEEL, steelT);
+  heartMat.metalness = 0.15 + 0.85 * steelT;
+  heartMat.roughness = 0.12 - 0.02 * steelT;
+  heartMat.clearcoat = 1.0;
+
+  // heart motion: float + slow spin + heartbeat pulse
+  const beat = 1 + Math.pow(Math.max(0, Math.sin(t * 2.4)), 8) * 0.09;
+  // in the confession stages the heart beats extra fast — she can't hide it 💓
+  const confession = (idx === 6 || idx === 7) ? 1 + 0.10 * Math.sin(Math.min(1, steelT) * Math.PI) : 1;
+  heart.scale.setScalar(0.72 * beat * confession);
+  heart.rotation.y = t * 0.45 + mx * 0.6;
+  heart.rotation.x = Math.sin(t * 0.35) * 0.18 - my * 0.4;
+  heart.position.y = 1.9 + Math.sin(t * 0.8) * 0.22;
+
+  // particles: gentle orbit, magnetic pull when steel
+  points.rotation.y = t * 0.05;
+  const arr = pGeo.attributes.position.array;
+  if(steelT > 0.05){
+    for(let i=0;i<N;i++){
+      const x=arr[i*3], y=arr[i*3+1], z=arr[i*3+2];
+      const d = Math.sqrt(x*x+y*y+z*z) || 1;
+      const pull = 0.012 * steelT * (0.5 + seed[i]);
+      arr[i*3] -= x/d*pull; arr[i*3+1] -= y/d*pull; arr[i*3+2] -= z/d*pull;
+      if(d < 2.2){
+        const a = Math.random()*Math.PI*2, r = 5 + Math.random()*3.5;
+        arr[i*3]=Math.cos(a)*r; arr[i*3+1]=(Math.random()-0.5)*7; arr[i*3+2]=Math.sin(a)*r-1;
+      }
+    }
+    pGeo.attributes.position.needsUpdate = true;
+    pMat.color.setHex(0xc9d6ff);
+  } else {
+    pMat.color.setHex(0x8fa3d9);
+  }
+
+  // camera parallax
+  camera.position.x += (mx * 1.4 - camera.position.x) * 0.05;
+  camera.position.y += (-my * 1.0 - camera.position.y) * 0.05;
+  camera.lookAt(0, 0, 0);
+
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>
